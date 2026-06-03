@@ -12,11 +12,12 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
+import { PageShell } from '@/components/layout/PageShell';
 import { toast } from 'sonner';
 import { ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { AdmissionReport } from '@/types';
-import { COUNTRIES, DEGREES } from '@/types';
+import { DEGREES } from '@/types';
 
 const STEPS = [
   { num: 1, label: '院校信息' },
@@ -180,19 +181,22 @@ export default function SubmitReportPage() {
   if (!user) return null;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Back */}
-      <button
-        onClick={() => router.push('/community')}
-        className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-4"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        返回社区
-      </button>
-
-      <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl mb-2">分享录取结果</h1>
-      <p className="text-sm text-gray-500 mb-8">分享你的申请经验，帮助更多申请者</p>
-
+    <PageShell
+      title="分享录取结果"
+      description="用结构化汇报沉淀真实申请案例。你多填一分钟，后来者少猜一天。"
+      contentClassName="mx-auto max-w-2xl"
+      action={
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => router.push('/community')}
+          className="rounded-full border-[#DDE4DA]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          返回社区
+        </Button>
+      }
+    >
       {/* Progress indicator */}
       <div className="flex items-center justify-center gap-2 mb-8">
         {STEPS.map((s, idx) => (
@@ -200,17 +204,17 @@ export default function SubmitReportPage() {
             <div
               className={`flex items-center justify-center w-8 h-8 rounded-full text-sm font-semibold transition-colors ${
                 step > s.num
-                  ? 'bg-green-500 text-white'
+                  ? 'bg-[#1C2E1E] text-white'
                   : step === s.num
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-500'
+                  ? 'bg-[#4D6D47] text-white'
+                  : 'bg-[#F1F3F1] text-[#738273]'
               }`}
             >
               {step > s.num ? <Check className="h-4 w-4" /> : s.num}
             </div>
             <span
               className={`text-sm ${
-                step === s.num ? 'text-blue-600 font-semibold' : 'text-gray-400'
+                step === s.num ? 'text-[#1C2E1E] font-semibold' : 'text-[#738273]'
               }`}
             >
               {s.label}
@@ -218,7 +222,7 @@ export default function SubmitReportPage() {
             {idx < STEPS.length - 1 && (
               <div
                 className={`w-8 h-0.5 ${
-                  step > s.num ? 'bg-green-500' : 'bg-gray-200'
+                  step > s.num ? 'bg-[#1C2E1E]' : 'bg-[#E8ECE6]'
                 }`}
               />
             )}
@@ -226,7 +230,7 @@ export default function SubmitReportPage() {
         ))}
       </div>
 
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardContent className="p-6">
           {/* ====== STEP 1: SCHOOL INFO ====== */}
           {step === 1 && (
@@ -447,26 +451,27 @@ export default function SubmitReportPage() {
           )}
 
           {/* Navigation buttons */}
-          <div className="flex justify-between mt-8 pt-4 border-t">
+          <div className="flex justify-between mt-8 pt-4 border-t border-[#EEF1ED]">
             <Button
               variant="outline"
               onClick={step === 1 ? () => router.push('/community') : handleBack}
+              className="rounded-full border-[#DDE4DA]"
             >
               {step === 1 ? '取消' : '上一步'}
             </Button>
             {step < 3 ? (
-              <Button onClick={handleNext}>
+              <Button onClick={handleNext} className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
                 下一步
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={handleSubmit} disabled={submitting}>
+              <Button onClick={handleSubmit} disabled={submitting} className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
                 {submitting ? '提交中...' : '提交汇报'}
               </Button>
             )}
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 }

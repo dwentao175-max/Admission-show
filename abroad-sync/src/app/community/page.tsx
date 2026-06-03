@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator';
 import ShareWaterfall from '@/components/community/ShareWaterfall';
 import DiscussionZone from '@/components/community/DiscussionZone';
+import { PageShell } from '@/components/layout/PageShell';
 import { getPosts, getQuestions } from '@/lib/post-storage';
 import {
   Plus,
@@ -16,9 +17,7 @@ import {
   BookOpen,
   GraduationCap,
   CalendarDays,
-  Eye,
   Camera,
-  HelpCircle,
 } from 'lucide-react';
 import type { AdmissionReport, ExperiencePost, Question } from '@/types';
 import { COUNTRIES, DEGREES } from '@/types';
@@ -155,14 +154,14 @@ export default function CommunityPage() {
   const [degreeFilter, setDegreeFilter] = useState('all');
   const [resultFilter, setResultFilter] = useState('all');
 
-  const [reports, setReports] = useState<AdmissionReport[]>(() => {
+  const [reports] = useState<AdmissionReport[]>(() => {
     if (typeof window === 'undefined') return SEED_REPORTS;
     const stored = localStorage.getItem('abroad-sync-community-reports');
     return stored ? JSON.parse(stored) : SEED_REPORTS;
   });
 
-  const [posts, setPosts] = useState<ExperiencePost[]>(() => getPosts());
-  const [questions, setQuestions] = useState<Question[]>(() => {
+  const [posts] = useState<ExperiencePost[]>(() => getPosts());
+  const [questions] = useState<Question[]>(() => {
     if (typeof window === 'undefined') return [];
     return getQuestions();
   });
@@ -171,12 +170,6 @@ export default function CommunityPage() {
   useEffect(() => {
     localStorage.setItem('abroad-sync-community-reports', JSON.stringify(reports));
   }, [reports]);
-
-  // Refresh data on mount
-  useEffect(() => {
-    setPosts(getPosts());
-    setQuestions(getQuestions());
-  }, []);
 
   const filteredReports = reports.filter((r) => {
     if (countryFilter !== 'all' && r.school?.country !== countryFilter) return false;
@@ -189,54 +182,51 @@ export default function CommunityPage() {
   const latestReports = filteredReports.slice(0, 4);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* ====== Page Header ====== */}
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">留学社区</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            分享经验、互助讨论、查看录取汇报，找到同路人
-          </p>
-        </div>
+    <PageShell
+      title="留学社区"
+      description="分享经验、互助讨论、查看录取汇报。社区不是装饰，它是平台未来最重要的信任资产。"
+      contentClassName="max-w-6xl mx-auto"
+      action={
         <div className="flex items-center gap-2">
           <Link href="/community/write">
-            <Button>
+            <Button className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
               <PenLine className="mr-2 h-4 w-4" />
               写经验帖
             </Button>
           </Link>
         </div>
-      </div>
+      }
+    >
 
       {/* ====== Zone 1: 分享区 (Xiaohongshu Style) ====== */}
-      <section className="mb-10">
+      <section className="mb-12">
         <div className="flex items-center gap-2 mb-1">
-          <Camera className="h-5 w-5 text-pink-500" />
-          <h2 className="text-lg font-semibold text-gray-900">经验分享</h2>
+          <Camera className="h-5 w-5 text-[#1C2E1E]" />
+          <h2 className="text-2xl font-medium tracking-tight text-black">经验分享</h2>
           <Badge variant="secondary" className="text-xs font-normal">
             {posts.length} 篇帖子
           </Badge>
         </div>
-        <p className="text-sm text-gray-400 mb-5">申请经验、备考攻略、选校心得——学长学姐的真实分享</p>
+        <p className="text-sm text-[#738273] mb-5">申请经验、备考攻略、选校心得——学长学姐的真实分享</p>
 
         <ShareWaterfall posts={posts} />
       </section>
 
-      <Separator className="my-2" />
+      <Separator className="my-8 bg-[#E8ECE6]" />
 
       {/* ====== Zone 2: 讨论区 (Zhihu + Feishu Style) ====== */}
       <section className="mt-10 mb-10">
         <DiscussionZone questions={questions} />
       </section>
 
-      <Separator className="my-2" />
+      <Separator className="my-8 bg-[#E8ECE6]" />
 
       {/* ====== Zone 3: 录取汇报 ====== */}
       <section className="mt-10">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-amber-500" />
-            <h2 className="text-lg font-semibold text-gray-900">录取汇报</h2>
+            <BookOpen className="h-5 w-5 text-[#1C2E1E]" />
+            <h2 className="text-2xl font-medium tracking-tight text-black">录取汇报</h2>
             <Badge variant="secondary" className="text-xs font-normal">
               {reports.length} 条汇报
             </Badge>
@@ -298,13 +288,13 @@ export default function CommunityPage() {
         ) : (
           <div className="space-y-4">
             {latestReports.map((report) => (
-              <Card key={report.id} className="hover:shadow-md transition-shadow">
+              <Card key={report.id} className="rounded-2xl border-[#EEF1ED] bg-white/90 transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(28,46,30,0.07)]">
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       {/* Top row: school + result */}
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-base font-semibold text-gray-900">
+                        <h3 className="text-lg font-medium tracking-tight text-black">
                           {report.school?.name ?? '未知院校'}
                         </h3>
                         <Badge className={`${RESULT_COLORS[report.result]} border-0`} variant="secondary">
@@ -385,6 +375,6 @@ export default function CommunityPage() {
           </div>
         )}
       </section>
-    </div>
+    </PageShell>
   );
 }

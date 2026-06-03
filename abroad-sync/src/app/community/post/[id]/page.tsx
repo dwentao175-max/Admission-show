@@ -15,7 +15,6 @@ import {
   Bookmark,
   Eye,
   CalendarDays,
-  User,
   MessageCircle,
 } from 'lucide-react';
 import type { ExperiencePost } from '@/types';
@@ -44,17 +43,21 @@ export default function PostDetailPage({
 
   // Load post
   useEffect(() => {
-    setLoading(true);
-    const found = getPost(id);
-    if (!found) {
-      setNotFound(true);
-    } else {
-      setPost(found);
-      // Increment view count
-      updatePost(id, { view_count: found.view_count + 1 });
-      setPost((prev) => (prev ? { ...prev, view_count: prev.view_count + 1 } : prev));
-    }
-    setLoading(false);
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      const found = getPost(id);
+      if (!found) {
+        setNotFound(true);
+      } else {
+        setPost(found);
+        // Increment view count
+        updatePost(id, { view_count: found.view_count + 1 });
+        setPost((prev) => (prev ? { ...prev, view_count: prev.view_count + 1 } : prev));
+      }
+      setLoading(false);
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [id]);
 
   const handleLike = useCallback(() => {

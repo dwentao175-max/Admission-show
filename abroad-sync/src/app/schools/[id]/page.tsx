@@ -32,6 +32,13 @@ import {
 import type { User } from '@supabase/supabase-js';
 import type { School } from '@/types';
 
+type RatingAverageKey =
+  | 'avg_academic_reputation'
+  | 'avg_employment_prospect'
+  | 'avg_campus_environment'
+  | 'avg_living_cost'
+  | 'avg_safety';
+
 const COUNTRY_BADGE_COLORS: Record<string, string> = {
   '美国': 'bg-blue-100 text-blue-700 border-blue-200',
   '英国': 'bg-indigo-100 text-indigo-700 border-indigo-200',
@@ -48,11 +55,36 @@ function getCountryBadge(country: string) {
 }
 
 const DIMENSIONS = [
-  { key: 'academic_reputation' as const, label: '学术声誉', icon: GraduationCap },
-  { key: 'employment_prospect' as const, label: '就业前景', icon: Briefcase },
-  { key: 'campus_environment' as const, label: '校园环境', icon: Home },
-  { key: 'living_cost' as const, label: '生活成本', icon: DollarSign },
-  { key: 'safety' as const, label: '安全性', icon: Shield },
+  {
+    key: 'academic_reputation' as const,
+    avgKey: 'avg_academic_reputation' as RatingAverageKey,
+    label: '学术声誉',
+    icon: GraduationCap,
+  },
+  {
+    key: 'employment_prospect' as const,
+    avgKey: 'avg_employment_prospect' as RatingAverageKey,
+    label: '就业前景',
+    icon: Briefcase,
+  },
+  {
+    key: 'campus_environment' as const,
+    avgKey: 'avg_campus_environment' as RatingAverageKey,
+    label: '校园环境',
+    icon: Home,
+  },
+  {
+    key: 'living_cost' as const,
+    avgKey: 'avg_living_cost' as RatingAverageKey,
+    label: '生活成本',
+    icon: DollarSign,
+  },
+  {
+    key: 'safety' as const,
+    avgKey: 'avg_safety' as RatingAverageKey,
+    label: '安全性',
+    icon: Shield,
+  },
 ];
 
 function StarSelector({
@@ -126,19 +158,23 @@ export default function SchoolDetailPage() {
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const supabase = createClient();
-
   // Load school and user
   useEffect(() => {
-    const found = getSchoolById(id);
-    setSchool(found ?? null);
-    setLoading(false);
+    const supabase = createClient();
+    const timer = window.setTimeout(() => {
+      const found = getSchoolById(id);
+      setSchool(found ?? null);
+      setLoading(false);
+    }, 0);
 
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ?? null);
     });
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      window.clearTimeout(timer);
+      listener.subscription.unsubscribe();
+    };
   }, [id]);
 
   const handleScoreChange = (dim: string, value: number) => {
@@ -188,8 +224,9 @@ export default function SchoolDetailPage() {
       });
       setOverallRecommend(null);
       setComment('');
-    } catch (err: any) {
-      toast.error(err.message || '提交失败，请重试');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : '提交失败，请重试';
+      toast.error(message);
     } finally {
       setSubmitting(false);
     }
@@ -198,7 +235,7 @@ export default function SchoolDetailPage() {
   // Loading state
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-5 pb-20 pt-28 sm:px-8 lg:px-10">
         <Skeleton className="h-8 w-48 mb-4" />
         <Skeleton className="h-6 w-96 mb-2" />
         <Skeleton className="h-64 w-full mt-6" />
@@ -209,7 +246,7 @@ export default function SchoolDetailPage() {
   // Not found
   if (!school) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-4xl px-5 pb-20 pt-32 text-center sm:px-8 lg:px-10">
         <h1 className="text-2xl font-bold">院校未找到</h1>
         <p className="mt-2 text-muted-foreground">该院校 ID 不存在或已被删除</p>
         <Link href="/schools">
@@ -237,7 +274,9 @@ export default function SchoolDetailPage() {
   })();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen bg-white px-5 pb-20 pt-28 sm:px-8 lg:px-10">
+      <div className="pointer-events-none absolute inset-0 -z-10 page-grid-bg opacity-60" />
+      <div className="mx-auto max-w-4xl">
       {/* Back link */}
       <Link
         href="/schools"
@@ -260,10 +299,10 @@ export default function SchoolDetailPage() {
             </Badge>
           )}
         </div>
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+        <h1 className="text-4xl font-normal leading-[1.06] tracking-tight text-black sm:text-6xl">
           {school.name}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{school.name_en}</p>
+        <p className="mt-3 text-lg text-[#5A635A]">{school.name_en}</p>
         {school.website && (
           <a
             href={school.website}
@@ -279,7 +318,7 @@ export default function SchoolDetailPage() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
+        <TabsList className="rounded-full border border-[#EEF1ED] bg-[#FAFBF9] p-1">
           <TabsTrigger value="info">基本信息</TabsTrigger>
           <TabsTrigger value="cases">录取案例</TabsTrigger>
           <TabsTrigger value="reviews">学长评价</TabsTrigger>
@@ -289,7 +328,7 @@ export default function SchoolDetailPage() {
         <TabsContent value="info" className="mt-6 space-y-6">
           {/* Description */}
           {school.description && (
-            <Card>
+            <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
               <CardHeader>
                 <CardTitle className="text-base">学校简介</CardTitle>
               </CardHeader>
@@ -302,7 +341,7 @@ export default function SchoolDetailPage() {
           )}
 
           {/* Requirements */}
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardHeader>
               <CardTitle className="text-base">申请要求</CardTitle>
             </CardHeader>
@@ -310,25 +349,25 @@ export default function SchoolDetailPage() {
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {school.requirements?.gpa_min && (
                   <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground mb-1">最低 GPA</p>
+                    <p className="text-xs text-[#738273] mb-1">最低 GPA</p>
                     <p className="text-sm font-semibold">{school.requirements.gpa_min}</p>
                   </div>
                 )}
                 {school.requirements?.toefl_min != null && (
                   <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground mb-1">TOEFL 最低</p>
+                    <p className="text-xs text-[#738273] mb-1">TOEFL 最低</p>
                     <p className="text-sm font-semibold">{school.requirements.toefl_min}</p>
                   </div>
                 )}
                 {school.requirements?.ielts_min != null && (
                   <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground mb-1">IELTS 最低</p>
+                    <p className="text-xs text-[#738273] mb-1">IELTS 最低</p>
                     <p className="text-sm font-semibold">{school.requirements.ielts_min}</p>
                   </div>
                 )}
                 {school.requirements?.gre && (
                   <div className="rounded-lg border border-border p-3">
-                    <p className="text-xs text-muted-foreground mb-1">GRE</p>
+                    <p className="text-xs text-[#738273] mb-1">GRE</p>
                     <p className="text-sm font-semibold">{school.requirements.gre}</p>
                   </div>
                 )}
@@ -344,7 +383,7 @@ export default function SchoolDetailPage() {
 
           {/* Tuition & Deadline */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Card>
+            <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
               <CardHeader>
                 <CardTitle className="text-base">
                   <DollarSign className="mr-1 inline size-4" />
@@ -357,7 +396,7 @@ export default function SchoolDetailPage() {
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
               <CardHeader>
                 <CardTitle className="text-base">
                   <Calendar className="mr-1 inline size-4" />
@@ -373,7 +412,7 @@ export default function SchoolDetailPage() {
           </div>
 
           {/* Overall rating summary */}
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardHeader>
               <CardTitle className="text-base">综合评分</CardTitle>
             </CardHeader>
@@ -404,9 +443,8 @@ export default function SchoolDetailPage() {
 
                   {/* Dimensions */}
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                    {DIMENSIONS.map(({ key, label, icon: Icon }) => {
-                      const dimValue =
-                        (school as any)[`avg_${key}`] as number | undefined;
+                    {DIMENSIONS.map(({ key, avgKey, label, icon: Icon }) => {
+                      const dimValue = school[avgKey];
                       return (
                         <div
                           key={key}
@@ -438,7 +476,7 @@ export default function SchoolDetailPage() {
 
         {/* ====== Tab 2: 录取案例 (placeholder) ====== */}
         <TabsContent value="cases" className="mt-6">
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardContent className="py-16 text-center">
               <GraduationCap className="mx-auto mb-3 size-10 text-muted-foreground/50" />
               <p className="text-sm text-muted-foreground">
@@ -454,7 +492,7 @@ export default function SchoolDetailPage() {
         {/* ====== Tab 3: 学长评价 ====== */}
         <TabsContent value="reviews" className="mt-6 space-y-6">
           {/* Rating form */}
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardHeader>
               <CardTitle className="text-base">撰写评价</CardTitle>
             </CardHeader>
@@ -557,7 +595,7 @@ export default function SchoolDetailPage() {
           </Card>
 
           {/* Placeholder for existing reviews */}
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardContent className="py-10 text-center">
               <p className="text-sm text-muted-foreground">
                 评价列表将在连接数据库后展示
@@ -566,6 +604,7 @@ export default function SchoolDetailPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      </div>
     </div>
   );
 }

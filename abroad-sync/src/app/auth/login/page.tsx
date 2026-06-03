@@ -33,11 +33,12 @@ function LoginForm() {
   };
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4">
-      <Card className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center bg-white px-5 pt-24">
+      <div className="pointer-events-none absolute inset-0 -z-10 page-grid-bg opacity-60" />
+      <Card className="w-full max-w-md rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.08)]">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">欢迎回来</CardTitle>
-          <CardDescription>登录你的 AbroadSync 账号</CardDescription>
+          <CardTitle className="text-3xl font-normal tracking-tight text-black">欢迎回来</CardTitle>
+          <CardDescription className="text-[#5A635A]">继续管理你的留学申请工作台</CardDescription>
         </CardHeader>
         <form onSubmit={handleLogin}>
           <CardContent className="space-y-4">
@@ -47,6 +48,7 @@ function LoginForm() {
                 id="email"
                 type="email"
                 placeholder="your@email.com"
+                className="h-11 border-[#EEF1ED] bg-[#FAFBF9]"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -58,6 +60,7 @@ function LoginForm() {
                 id="password"
                 type="password"
                 placeholder="••••••••"
+                className="h-11 border-[#EEF1ED] bg-[#FAFBF9]"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -66,12 +69,12 @@ function LoginForm() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="h-11 w-full rounded-full bg-[#1C2E1E] text-white hover:bg-[#273F2A]" disabled={loading}>
               {loading ? '登录中...' : '登录'}
             </Button>
             <p className="text-sm text-gray-500">
               还没有账号？{' '}
-              <Link href="/auth/register" className="text-blue-600 hover:underline">
+              <Link href="/auth/register" className="text-[#4D6D47] hover:underline">
                 免费注册
               </Link>
             </p>

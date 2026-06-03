@@ -82,8 +82,9 @@ export default async function PastAssessmentPage({ params }: AssessmentPageProps
   const suggestions = assessment.suggestions as AssessmentSuggestion[];
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen bg-white px-5 pb-20 pt-28 sm:px-8 lg:px-10">
+      <div className="pointer-events-none absolute inset-0 -z-10 page-grid-bg opacity-60" />
+      <div className="mx-auto max-w-4xl">
         {/* Back and Meta */}
         <div className="mb-6">
           <Link href="/assessment">

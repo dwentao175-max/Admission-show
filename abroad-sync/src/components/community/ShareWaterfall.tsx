@@ -5,20 +5,11 @@ import { Heart, Bookmark, MessageCircle } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import type { ExperiencePost } from '@/types';
 
-// Generate a consistent gradient based on post ID for cover placeholder
 const GRADIENTS = [
-  'from-blue-400 to-indigo-500',
-  'from-purple-400 to-pink-500',
-  'from-emerald-400 to-teal-500',
-  'from-orange-400 to-rose-500',
-  'from-cyan-400 to-blue-500',
-  'from-violet-400 to-purple-500',
-  'from-amber-400 to-orange-500',
-  'from-green-400 to-emerald-500',
-  'from-rose-400 to-red-500',
-  'from-sky-400 to-cyan-500',
-  'from-fuchsia-400 to-pink-500',
-  'from-lime-400 to-green-500',
+  'from-[#EAECE9] to-[#FAFBF9]',
+  'from-[#DDE4DA] to-white',
+  'from-[#F1F3F1] to-[#EAECE9]',
+  'from-white to-[#DDE4DA]',
 ];
 
 function getGradient(id: string): string {
@@ -39,24 +30,6 @@ function getAspectRatio(id: string): string {
   return ratios[Math.abs(hash)];
 }
 
-function stripHtml(html: string): string {
-  if (typeof window === 'undefined') return '';
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  return doc.body.textContent || '';
-}
-
-function formatDate(dateStr: string): string {
-  const d = new Date(dateStr);
-  const now = new Date();
-  const diffMs = now.getTime() - d.getTime();
-  const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
-  if (diffDays === 0) return '今天';
-  if (diffDays === 1) return '昨天';
-  if (diffDays < 7) return `${diffDays}天前`;
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 interface ShareWaterfallProps {
   posts: ExperiencePost[];
 }
@@ -64,13 +37,13 @@ interface ShareWaterfallProps {
 export default function ShareWaterfall({ posts }: ShareWaterfallProps) {
   if (posts.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-400">
-        <MessageCircle className="mx-auto h-12 w-12 mb-4 text-gray-300" />
-        <p className="text-lg">还没有经验帖</p>
-        <p className="text-sm mt-1 mb-4">快来分享你的第一篇经验帖吧</p>
+      <div className="rounded-2xl border border-dashed border-[#DDE4DA] bg-[#FAFBF9] py-16 text-center text-[#738273]">
+        <MessageCircle className="mx-auto mb-4 h-12 w-12 text-[#A6B1A1]" />
+        <p className="text-lg text-black">还没有经验帖</p>
+        <p className="mt-1 mb-4 text-sm">快来分享你的第一篇经验帖吧</p>
         <Link
           href="/community/write"
-          className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          className="inline-flex items-center justify-center rounded-full bg-[#1C2E1E] px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-80"
         >
           写经验帖
         </Link>
@@ -88,12 +61,14 @@ export default function ShareWaterfall({ posts }: ShareWaterfallProps) {
 
         return (
           <Link key={post.id} href={`/community/post/${post.id}`}>
-            <div className="break-inside-avoid mb-4 overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm hover:shadow-md transition-shadow duration-200 group cursor-pointer">
+            <div className="break-inside-avoid mb-4 overflow-hidden rounded-2xl border border-[#EEF1ED] bg-white shadow-sm transition-all duration-200 group cursor-pointer hover:-translate-y-1 hover:shadow-[0_18px_60px_rgba(28,46,30,0.08)]">
               {/* Cover Image Area */}
               <div
                 className={`relative ${aspectRatio} bg-gradient-to-br ${gradient} overflow-hidden`}
               >
                 {post.cover_image ? (
+                  // User-generated cover URLs may be remote or local previews, so keep a plain img.
+                  // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={post.cover_image}
                     alt={post.title}
@@ -101,14 +76,14 @@ export default function ShareWaterfall({ posts }: ShareWaterfallProps) {
                   />
                 ) : (
                   /* Decorative gradient with emoji */
-                  <div className="absolute inset-0 flex items-center justify-center opacity-30 text-6xl">
+                  <div className="absolute inset-0 flex items-center justify-center text-6xl text-[#1C2E1E]/25">
                     📝
                   </div>
                 )}
 
                 {/* Title overlay at bottom */}
-                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-4 pt-10">
-                  <h3 className="text-white font-semibold text-sm leading-snug line-clamp-2 drop-shadow-sm">
+                <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/65 via-black/25 to-transparent p-4 pt-10">
+                  <h3 className="text-sm font-medium leading-snug text-white line-clamp-2 drop-shadow-sm">
                     {post.title}
                   </h3>
                   {post.excerpt && (
@@ -124,7 +99,7 @@ export default function ShareWaterfall({ posts }: ShareWaterfallProps) {
                     {post.tags.slice(0, 2).map((tag) => (
                       <span
                         key={tag}
-                        className="px-2 py-0.5 text-[10px] font-medium rounded-full bg-white/20 backdrop-blur-sm text-white"
+                        className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-medium text-white backdrop-blur-sm"
                       >
                         {tag}
                       </span>
@@ -135,9 +110,9 @@ export default function ShareWaterfall({ posts }: ShareWaterfallProps) {
 
               {/* Bottom info bar */}
               <div className="px-3 py-2.5 flex items-center justify-between">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Avatar className="h-6 w-6 shrink-0 ring-1 ring-gray-100">
-                    <AvatarFallback className="text-[10px] bg-blue-100 text-blue-600 font-medium">
+                <div className="flex min-w-0 items-center gap-2">
+                  <Avatar className="size-6 shrink-0 ring-1 ring-[#E8ECE6]">
+                    <AvatarFallback className="bg-[#F1F3F1] text-[10px] font-medium text-[#1C2E1E]">
                       {authorInitial}
                     </AvatarFallback>
                   </Avatar>

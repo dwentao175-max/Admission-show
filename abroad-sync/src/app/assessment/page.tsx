@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { AssessmentReport } from '@/components/assessment/AssessmentReport';
+import { PageShell } from '@/components/layout/PageShell';
 import { createClient } from '@/lib/supabase/client';
 import { toast } from 'sonner';
 import { COUNTRIES, DEGREES } from '@/types';
@@ -117,17 +118,12 @@ export default function AssessmentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Page Header */}
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-            CV 智能评估
-          </h1>
-          <p className="mt-3 text-gray-500">
-            上传你的简历，AI 将从多个维度分析你的留学竞争力，并给出具体提升建议
-          </p>
-          <div className="mt-3 flex items-center justify-center gap-2">
+    <PageShell
+      title="CV 智能评估"
+      description="上传你的简历，AI 将从多个维度分析你的留学竞争力，并给出具体提升建议。"
+      contentClassName="mx-auto max-w-4xl"
+      action={
+        <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="text-xs">
               <Sparkles className="mr-1 h-3 w-3" />
               AI 驱动
@@ -138,15 +134,16 @@ export default function AssessmentPage() {
             <Badge variant="secondary" className="text-xs">
               免费使用
             </Badge>
-          </div>
         </div>
+      }
+    >
 
         {/* Input State */}
         {pageState === 'input' && (
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.07)]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <FileText className="h-5 w-5 text-blue-600" />
+                <FileText className="h-5 w-5 text-[#1C2E1E]" />
                 评估信息
               </CardTitle>
               <CardDescription>
@@ -240,7 +237,7 @@ export default function AssessmentPage() {
                 </Button>
                 {!user && userChecked && (
                   <p className="text-xs text-gray-400">
-                    <Link href="/auth/login" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+                    <Link href="/auth/login" className="text-[#4D6D47] hover:underline inline-flex items-center gap-1">
                       <LogIn className="h-3 w-3" />
                       登录
                     </Link>
@@ -254,11 +251,11 @@ export default function AssessmentPage() {
 
         {/* Loading State */}
         {pageState === 'loading' && (
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.07)]">
             <CardContent className="py-16">
               <div className="flex flex-col items-center gap-6">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
-                  <Sparkles className="h-8 w-8 text-blue-600 animate-pulse" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#EAECE9]">
+                  <Sparkles className="h-8 w-8 text-[#1C2E1E] animate-pulse" />
                 </div>
                 <div className="text-center">
                   <p className="text-lg font-semibold text-gray-900">
@@ -309,7 +306,7 @@ export default function AssessmentPage() {
               </Button>
               {!user && userChecked && (
                 <p className="text-xs text-gray-400">
-                  <Link href="/auth/login" className="text-blue-600 hover:underline inline-flex items-center gap-1">
+                    <Link href="/auth/login" className="text-[#4D6D47] hover:underline inline-flex items-center gap-1">
                     <LogIn className="h-3 w-3" />
                     登录
                   </Link>
@@ -325,7 +322,6 @@ export default function AssessmentPage() {
             </div>
           </>
         )}
-      </div>
-    </div>
+    </PageShell>
   );
 }

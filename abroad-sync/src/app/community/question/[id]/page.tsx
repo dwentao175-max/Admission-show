@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -65,29 +65,33 @@ export default function QuestionDetailPage() {
   // Load question and answers
   useEffect(() => {
     if (loading) return;
-    const q = getQuestion(questionId);
-    if (!q) {
-      setNotFound(true);
-      return;
-    }
-    setQuestion(q);
-    incrementQuestionView(questionId);
+    const timer = window.setTimeout(() => {
+      const q = getQuestion(questionId);
+      if (!q) {
+        setNotFound(true);
+        return;
+      }
+      setQuestion(q);
+      incrementQuestionView(questionId);
 
-    // Refresh question to get updated view_count
-    const updated = getQuestion(questionId);
-    if (updated) setQuestion(updated);
+      // Refresh question to get updated view_count
+      const updated = getQuestion(questionId);
+      if (updated) setQuestion(updated);
 
-    const ans = getAnswers(questionId);
-    setAnswers(ans);
+      const ans = getAnswers(questionId);
+      setAnswers(ans);
 
-    // Load vote states if user is logged in
-    if (authUser) {
-      const states: Record<string, 'up' | 'down' | null> = {};
-      ans.forEach((a) => {
-        states[a.id] = getUserVoteForAnswer(a.id, authUser.id);
-      });
-      setVoteStates(states);
-    }
+      // Load vote states if user is logged in
+      if (authUser) {
+        const states: Record<string, 'up' | 'down' | null> = {};
+        ans.forEach((a) => {
+          states[a.id] = getUserVoteForAnswer(a.id, authUser.id);
+        });
+        setVoteStates(states);
+      }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [loading, questionId, authUser]);
 
   const handleSubmitAnswer = async () => {

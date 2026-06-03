@@ -11,6 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { PageShell } from '@/components/layout/PageShell';
 import { toast } from 'sonner';
 import { LogOut, FileText, ListTodo, MessageSquareText, Save, User as UserIcon } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
@@ -129,18 +130,20 @@ export default function ProfilePage() {
   const emailInitial = user.email?.charAt(0).toUpperCase() || 'U';
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-      <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl mb-8">个人中心</h1>
-
+    <PageShell
+      title="个人中心"
+      description="把你的教育背景、语言成绩和评估记录整理好，让后续评估、追踪和社区分享少一点重复填写。"
+      contentClassName="mx-auto max-w-5xl"
+    >
       <div className="grid gap-8 lg:grid-cols-3">
         {/* Left Column: User Info + Quick Links */}
         <div className="space-y-6">
           {/* User card */}
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardContent className="p-6">
               <div className="flex flex-col items-center text-center">
-                <Avatar className="h-20 w-20 mb-4">
-                  <AvatarFallback className="bg-blue-100 text-blue-600 text-2xl">
+                <Avatar className="mb-4 size-20">
+                  <AvatarFallback className="bg-[#F1F3F1] text-2xl text-[#1C2E1E]">
                     {emailInitial}
                   </AvatarFallback>
                 </Avatar>
@@ -162,7 +165,7 @@ export default function ProfilePage() {
           </Card>
 
           {/* Quick links */}
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-[#FAFBF9] shadow-none">
             <CardHeader>
               <CardTitle className="text-base">快捷入口</CardTitle>
             </CardHeader>
@@ -191,7 +194,7 @@ export default function ProfilePage() {
 
         {/* Right Column: 留学档案 */}
         <div className="lg:col-span-2">
-          <Card>
+          <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <UserIcon className="h-5 w-5" />
@@ -202,7 +205,7 @@ export default function ProfilePage() {
             <CardContent className="space-y-6">
               {/* Education Background */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-4">教育背景</h3>
+                <h3 className="text-sm font-semibold text-[#1C2E1E] mb-4">教育背景</h3>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label>本科院校</Label>
@@ -248,7 +251,7 @@ export default function ProfilePage() {
 
               {/* Language Scores */}
               <div>
-                <h3 className="text-sm font-semibold text-gray-700 mb-4">语言成绩</h3>
+                <h3 className="text-sm font-semibold text-[#1C2E1E] mb-4">语言成绩</h3>
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="space-y-2">
                     <Label>TOEFL</Label>
@@ -282,7 +285,7 @@ export default function ProfilePage() {
 
               {/* Save button */}
               <div className="flex justify-end">
-                <Button onClick={handleSave} disabled={saving}>
+                <Button onClick={handleSave} disabled={saving} className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
                   <Save className="mr-2 h-4 w-4" />
                   {saving ? '保存中...' : '保存档案'}
                 </Button>
@@ -291,6 +294,6 @@ export default function ProfilePage() {
           </Card>
         </div>
       </div>
-    </div>
+    </PageShell>
   );
 }

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import RichEditor from '@/components/community/RichEditor';
+import { PageShell } from '@/components/layout/PageShell';
 import { toast } from 'sonner';
 import { ArrowLeft, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
@@ -120,23 +121,21 @@ export default function WritePostPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">写经验帖</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            分享你的申请经验、选校心得与备考攻略
-          </p>
-        </div>
+    <PageShell
+      title="写经验帖"
+      description="分享你的申请经验、选校心得与备考攻略，让下一位申请者少走一点弯路。"
+      contentClassName="mx-auto max-w-3xl"
+      action={
         <Link href="/community">
-          <Button variant="outline" size="sm">
+          <Button variant="outline" size="sm" className="rounded-full border-[#DDE4DA]">
             <ArrowLeft className="mr-1 h-4 w-4" />
             取消
           </Button>
         </Link>
-      </div>
+      }
+    >
 
+      <div className="rounded-2xl border border-[#EEF1ED] bg-white/90 p-6 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
       <div className="space-y-6">
         {/* Title */}
         <div className="space-y-2">
@@ -211,7 +210,7 @@ export default function WritePostPage() {
 
         {/* Actions */}
         <div className="flex items-center gap-3 pt-4 border-t border-border">
-          <Button onClick={handleSubmit} disabled={submitting}>
+          <Button onClick={handleSubmit} disabled={submitting} className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
             {submitting ? '发布中...' : '发布经验帖'}
           </Button>
           <Link href="/community">
@@ -219,6 +218,7 @@ export default function WritePostPage() {
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+    </PageShell>
   );
 }

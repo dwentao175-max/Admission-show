@@ -17,20 +17,20 @@ interface AssessmentReportProps {
 }
 
 function getScoreColor(score: number): string {
-  if (score >= 80) return 'text-green-600';
-  if (score >= 60) return 'text-yellow-600';
+  if (score >= 80) return 'text-[#1C2E1E]';
+  if (score >= 60) return 'text-[#B7791F]';
   return 'text-red-600';
 }
 
 function getScoreBgColor(score: number): string {
-  if (score >= 80) return 'bg-green-600';
-  if (score >= 60) return 'bg-yellow-600';
+  if (score >= 80) return 'bg-[#1C2E1E]';
+  if (score >= 60) return 'bg-[#B7791F]';
   return 'bg-red-600';
 }
 
 function getScoreBgLight(score: number): string {
-  if (score >= 80) return 'bg-green-50 border-green-200';
-  if (score >= 60) return 'bg-yellow-50 border-yellow-200';
+  if (score >= 80) return 'bg-[#F1F3F1] border-[#DDE4DA]';
+  if (score >= 60) return 'bg-[#FFF7ED] border-[#FED7AA]';
   return 'bg-red-50 border-red-200';
 }
 
@@ -40,12 +40,6 @@ function getScoreLabel(score: number): string {
   if (score >= 65) return '中等';
   if (score >= 50) return '及格';
   return '需要提升';
-}
-
-function getIssueLevelColor(level: string): string {
-  if (level === '高') return 'bg-red-100 text-red-700 border-red-200';
-  if (level === '中') return 'bg-yellow-100 text-yellow-700 border-yellow-200';
-  return 'bg-blue-100 text-blue-700 border-blue-200';
 }
 
 function getPriorityColor(priority: string): string {
@@ -68,7 +62,7 @@ export function AssessmentReport({
   return (
     <div className="space-y-6">
       {/* Overall Score Card */}
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardHeader className="pb-4">
           <CardTitle className="text-center text-lg">综合评估结果</CardTitle>
         </CardHeader>
@@ -101,10 +95,10 @@ export function AssessmentReport({
       </Card>
 
       {/* Dimension Scores */}
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg flex items-center gap-2">
-            <Target className="h-5 w-5 text-blue-600" />
+            <Target className="h-5 w-5 text-[#1C2E1E]" />
             维度评分
           </CardTitle>
         </CardHeader>
@@ -129,10 +123,10 @@ export function AssessmentReport({
       </Card>
 
       {/* Highlights */}
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-green-600" />
+            <TrendingUp className="h-5 w-5 text-[#1C2E1E]" />
             亮点优势
           </CardTitle>
         </CardHeader>
@@ -140,7 +134,7 @@ export function AssessmentReport({
           <ul className="space-y-2">
             {highlights.map((h, i) => (
               <li key={i} className="flex items-start gap-2">
-                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-600">
+                <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#F1F3F1] text-xs font-bold text-[#1C2E1E]">
                   {i + 1}
                 </span>
                 <span className="text-sm text-gray-600">{h}</span>
@@ -151,7 +145,7 @@ export function AssessmentReport({
       </Card>
 
       {/* Issues */}
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg flex items-center gap-2">
             <AlertTriangle className="h-5 w-5 text-yellow-600" />
@@ -231,10 +225,10 @@ export function AssessmentReport({
       </Card>
 
       {/* Suggestions */}
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg flex items-center gap-2">
-            <Lightbulb className="h-5 w-5 text-blue-600" />
+            <Lightbulb className="h-5 w-5 text-[#1C2E1E]" />
             行动建议
           </CardTitle>
         </CardHeader>
@@ -242,7 +236,7 @@ export function AssessmentReport({
           <ol className="space-y-3">
             {suggestions.map((s, i) => (
               <li key={i} className="flex items-start gap-3 rounded-lg border p-3">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-600">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F1F3F1] text-sm font-bold text-[#1C2E1E]">
                   {i + 1}
                 </span>
                 <div className="flex-1 min-w-0">
@@ -262,11 +256,11 @@ export function AssessmentReport({
       <Separator />
 
       {/* Next Steps */}
-      <Card className="bg-blue-50 border-blue-200">
+      <Card className="rounded-2xl border-[#DDE4DA] bg-[#FAFBF9]">
         <CardContent className="p-4">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100">
-              <ArrowRight className="h-5 w-5 text-blue-600" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EAECE9]">
+              <ArrowRight className="h-5 w-5 text-[#1C2E1E]" />
             </div>
             <div>
               <p className="font-semibold text-gray-900">下一步建议</p>
@@ -275,7 +269,7 @@ export function AssessmentReport({
               </p>
               <Link
                 href="/schools"
-                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-blue-600 hover:text-blue-700"
+                className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-[#4D6D47] hover:opacity-70"
               >
                 浏览院校库
                 <ChevronRight className="h-4 w-4" />

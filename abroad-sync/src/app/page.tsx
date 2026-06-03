@@ -1,173 +1,111 @@
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ArrowRight, FileText, BookOpen, ListTodo, Users } from "lucide-react";
+import Link from 'next/link';
+import type { CSSProperties } from 'react';
+import { ArrowRight, FileText, LibraryBig, ListChecks, MessageSquareText } from 'lucide-react';
+import { InteractiveHero } from '@/components/home/InteractiveHero';
 
-const features = [
+const balancedTextStyle = {
+  textWrap: 'balance',
+} satisfies CSSProperties;
+
+const pathways = [
   {
     icon: FileText,
-    title: "CV 智能评估",
-    desc: "上传 CV，AI 多维度分析竞争力，给出具体提升建议。30 秒出报告。",
-    href: "/assessment",
-    color: "text-blue-600 bg-blue-50",
+    title: '材料评估',
+    desc: '梳理教育背景、成绩、科研与实习信息，定位简历中需要补充或调整的部分。',
+    href: '/assessment',
   },
   {
-    icon: BookOpen,
-    title: "院校百科",
-    desc: "200+ 热门院校详细信息，真实学长学姐打分，录取案例参考。",
-    href: "/schools",
-    color: "text-green-600 bg-green-50",
+    icon: LibraryBig,
+    title: '院校筛选',
+    desc: '集中查看院校基础信息、申请要求和评价维度，辅助形成更清晰的目标清单。',
+    href: '/schools',
   },
   {
-    icon: ListTodo,
-    title: "申请追踪",
-    desc: "表格/看板/日历三视图管理申请进度，截止日自动提醒。",
-    href: "/tracker",
-    color: "text-purple-600 bg-purple-50",
+    icon: ListChecks,
+    title: '进度管理',
+    desc: '记录目标项目、截止时间和申请状态，减少申请季中的遗漏与重复确认。',
+    href: '/tracker',
   },
   {
-    icon: Users,
-    title: "录取汇报社区",
-    desc: "结构化表单 3 分钟分享录取结果，查看同背景学长申请案例。",
-    href: "/community",
-    color: "text-orange-600 bg-orange-50",
+    icon: MessageSquareText,
+    title: '经验与讨论',
+    desc: '通过录取汇报、经验帖和问答积累可参考的信息，帮助申请者做判断。',
+    href: '/community',
   },
+];
+
+const signals = [
+  ['51', '院校资料'],
+  ['3', '录取汇报样本'],
+  ['5维', '评价维度'],
+  ['CV', '材料评估入口'],
 ];
 
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-50 via-white to-indigo-50 py-20 sm:py-28">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <Badge variant="secondary" className="mb-6 text-sm px-4 py-1.5">
-            MVP 内测中 · 全部功能免费
-          </Badge>
-          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-            留学申请，
-            <span className="text-blue-600">一步到位</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-2xl text-lg text-gray-500 sm:text-xl">
-            从 CV 竞争力评估、院校数据查询，到申请进度追踪、录取经验分享——
-            覆盖留学申请全流程的综合平台。
-          </p>
-          <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-            <Link href="/assessment">
-              <Button size="lg" className="text-lg px-8 py-6">
-                免费评估 CV
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/schools">
-              <Button variant="outline" size="lg" className="text-lg px-8 py-6">
-                浏览院校库
-              </Button>
-            </Link>
-          </div>
-          <p className="mt-4 text-sm text-gray-400">
-            无需注册即可使用 CV 评估 · 30 秒出报告
-          </p>
-        </div>
-      </section>
+      <InteractiveHero />
 
-      {/* Features */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center text-3xl font-bold text-gray-900 sm:text-4xl">
-            四大核心功能
-          </h2>
-          <p className="mt-4 text-center text-gray-500">
-            覆盖留学申请从准备到录取的每个关键环节
-          </p>
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {features.map((f) => (
-              <Link key={f.title} href={f.href}>
-                <Card className="h-full transition-shadow hover:shadow-lg cursor-pointer">
-                  <CardContent className="p-6">
-                    <div className={`inline-flex rounded-lg p-3 ${f.color}`}>
-                      <f.icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="mt-4 text-lg font-semibold">{f.title}</h3>
-                    <p className="mt-2 text-sm text-gray-500">{f.desc}</p>
-                  </CardContent>
-                </Card>
+      <section className="relative bg-white px-5 py-20 sm:px-8 lg:px-10">
+        <div className="mx-auto grid max-w-7xl gap-12 border-t border-[#E8ECE6] pt-14 lg:grid-cols-[0.9fr_1.1fr]">
+          <div>
+            <p className="text-sm uppercase tracking-[0.18em] text-[#738273]">APPLICATION MANAGEMENT</p>
+            <h2
+              className="mt-4 text-4xl font-normal leading-[1.08] tracking-normal text-black md:text-6xl"
+              style={balancedTextStyle}
+            >
+              把材料、院校与进度放在同一处管理。
+            </h2>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {pathways.map(({ icon: Icon, title, desc, href }) => (
+              <Link
+                key={title}
+                href={href}
+                className="group rounded-2xl border border-[#EEF1ED] bg-[#FAFBF9] p-5 transition-all hover:-translate-y-1 hover:bg-white hover:shadow-[0_18px_60px_rgba(28,46,30,0.08)]"
+              >
+                <div className="mb-8 flex size-11 items-center justify-center rounded-full bg-white text-[#1C2E1E] ring-1 ring-[#E8ECE6]">
+                  <Icon className="size-5" />
+                </div>
+                <h3 className="text-xl font-medium tracking-tight text-black">{title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-[#5A635A]" style={balancedTextStyle}>
+                  {desc}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#4D6D47]">
+                  查看
+                  <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
+                </span>
               </Link>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Stats / Social proof */}
-      <section className="bg-gray-50 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
-            {[
-              { label: "覆盖院校", value: "200+" },
-              { label: "录取案例", value: "500+" },
-              { label: "院校评价", value: "1,200+" },
-              { label: "全部免费", value: "¥0" },
-            ].map((s) => (
-              <div key={s.label} className="text-center">
-                <p className="text-3xl font-bold text-blue-600 sm:text-4xl">{s.value}</p>
-                <p className="mt-1 text-sm text-gray-500">{s.label}</p>
+      <section className="bg-[#FAFBF9] px-5 py-20 sm:px-8 lg:px-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="grid gap-6 md:grid-cols-4">
+            {signals.map(([value, label]) => (
+              <div key={label} className="border-t border-[#DDE4DA] pt-5">
+                <p className="text-5xl font-normal tracking-tight text-black">{value}</p>
+                <p className="mt-2 text-sm text-[#5A635A]">{label}</p>
               </div>
             ))}
           </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="py-20 sm:py-24">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-center text-3xl font-bold text-gray-900 sm:text-4xl">
-            三步开始申请
-          </h2>
-          <div className="mt-12 grid gap-8 sm:grid-cols-3">
-            {[
-              {
-                step: "1",
-                title: "评估你的 CV",
-                desc: "上传简历，AI 给你打分并指出短板。知道哪里需要提升，比盲目准备更高效。",
-              },
-              {
-                step: "2",
-                title: "选定目标院校",
-                desc: "浏览院校详情、真实评分和录取案例，确定冲刺/匹配/保底三档。",
-              },
-              {
-                step: "3",
-                title: "追踪申请进度",
-                desc: "用表格管理所有申请，截止日前自动提醒，不再错过任何重要节点。",
-              },
-            ].map((item) => (
-              <div key={item.step} className="text-center">
-                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-600">
-                  {item.step}
-                </div>
-                <h3 className="mt-4 text-lg font-semibold">{item.title}</h3>
-                <p className="mt-2 text-sm text-gray-500">{item.desc}</p>
-              </div>
-            ))}
+          <div className="mt-16 max-w-3xl">
+            <h2
+              className="text-3xl font-normal leading-[1.12] tracking-normal text-black md:text-5xl"
+              style={balancedTextStyle}
+            >
+              当前版本先把基础链路做清楚：信息可靠、流程可追踪、记录可复用。
+            </h2>
+            <Link
+              href="/community"
+              className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-[#4D6D47] hover:opacity-70"
+            >
+              进入社区
+              <ArrowRight className="size-4" />
+            </Link>
           </div>
-        </div>
-      </section>
-
-      {/* CTA */}
-      <section className="bg-blue-600 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white sm:text-4xl">
-            准备好开始你的申请了吗？
-          </h2>
-          <p className="mt-4 text-lg text-blue-100">
-            免费评估 CV，明确提升方向。
-          </p>
-          <Link href="/assessment" className="mt-8 inline-block">
-            <Button size="lg" variant="secondary" className="text-lg px-8 py-6">
-              立即免费评估
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
         </div>
       </section>
     </>

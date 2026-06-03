@@ -14,11 +14,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PageShell } from '@/components/layout/PageShell';
 import { toast } from 'sonner';
 import { Plus, Table2, Columns3, CalendarDays, Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
-import type { EntryStatus, TrackerEntry } from '@/types';
-import { ENTRY_STATUS_LABELS, ENTRY_STATUS_COLORS, COUNTRIES, DEGREES } from '@/types';
+import type { EntryStatus } from '@/types';
+import { ENTRY_STATUS_LABELS, ENTRY_STATUS_COLORS } from '@/types';
 
 interface LocalTrackerEntry {
   id: string;
@@ -66,22 +67,15 @@ export default function TrackerPage() {
         router.replace('/auth/login?redirect=/tracker');
       } else {
         setUser(data.user);
+        const key = `${STORAGE_KEY}-${data.user.id}`;
+        const stored = localStorage.getItem(key);
+        if (stored) {
+          setEntries(JSON.parse(stored));
+        }
       }
       setLoading(false);
     });
   }, [router]);
-
-  // Load entries from localStorage keyed by user ID
-  useEffect(() => {
-    if (!user) return;
-    const key = `${STORAGE_KEY}-${user.id}`;
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(key);
-      if (stored) {
-        setEntries(JSON.parse(stored));
-      }
-    }
-  }, [user]);
 
   // Save entries to localStorage
   useEffect(() => {
@@ -207,16 +201,13 @@ export default function TrackerPage() {
   if (!user) return null;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">申请追踪</h1>
-          <p className="mt-1 text-sm text-gray-500">管理你的留学申请进度</p>
-        </div>
+    <PageShell
+      title="申请追踪"
+      description="把目标院校、专业、截止日期和申请状态放在一个工作台里，少一点混乱，多一点节奏。"
+      action={
         <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
           <DialogTrigger>
-            <Button onClick={() => resetForm()}>
+            <Button onClick={() => resetForm()} className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
               <Plus className="mr-2 h-4 w-4" />
               添加学校
             </Button>
@@ -312,11 +303,12 @@ export default function TrackerPage() {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
+      }
+    >
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="mb-6">
+        <TabsList className="mb-6 rounded-full border border-[#EEF1ED] bg-[#FAFBF9] p-1">
           <TabsTrigger value="table" className="gap-2">
             <Table2 className="h-4 w-4" />
             表格
@@ -339,10 +331,10 @@ export default function TrackerPage() {
               <p className="text-sm mt-1">点击「添加学校」开始追踪你的申请进度</p>
             </div>
           ) : (
-            <div className="border rounded-lg overflow-hidden">
+            <div className="overflow-hidden rounded-2xl border border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
               <Table>
                 <TableCaption>共 {entries.length} 所学校</TableCaption>
-                <TableHeader>
+                <TableHeader className="bg-[#FAFBF9]">
                   <TableRow>
                     <TableHead>院校名称</TableHead>
                     <TableHead>专业</TableHead>
@@ -404,14 +396,14 @@ export default function TrackerPage() {
               {KANBAN_STATUSES.map((status) => {
                 const statusEntries = entries.filter((e) => e.status === status);
                 return (
-                  <div key={status} className="bg-gray-50 rounded-lg p-3 min-h-[200px]">
+                  <div key={status} className="min-h-[200px] rounded-2xl border border-[#EEF1ED] bg-[#FAFBF9] p-3">
                     <h3 className="text-sm font-semibold text-gray-600 mb-3 flex items-center justify-between">
                       <span>{ENTRY_STATUS_LABELS[status]}</span>
                       <span className="text-xs text-gray-400">{statusEntries.length}</span>
                     </h3>
                     <div className="space-y-2">
                       {statusEntries.map((entry) => (
-                        <Card key={entry.id} className="cursor-pointer hover:shadow-md transition-shadow">
+                        <Card key={entry.id} className="cursor-pointer rounded-2xl border-[#EEF1ED] bg-white transition-all hover:-translate-y-0.5 hover:shadow-[0_14px_40px_rgba(28,46,30,0.07)]">
                           <CardContent className="p-3">
                             <p className="text-sm font-medium">{entry.schoolName}</p>
                             <p className="text-xs text-gray-400 mt-0.5">{entry.major}</p>
@@ -466,7 +458,7 @@ export default function TrackerPage() {
 
         {/* ====== CALENDAR VIEW ====== */}
         <TabsContent value="calendar">
-          <div className="max-w-2xl mx-auto">
+          <div className="mx-auto max-w-2xl rounded-2xl border border-[#EEF1ED] bg-white/90 p-5 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
             {/* Month navigation */}
             <div className="flex items-center justify-between mb-4">
               <Button variant="outline" size="icon" onClick={prevMonth}>
@@ -506,9 +498,9 @@ export default function TrackerPage() {
                 return (
                   <div
                     key={day}
-                    className={`aspect-square rounded-lg border p-1.5 overflow-hidden ${
-                      isToday ? 'border-blue-400 bg-blue-50' : 'border-gray-100'
-                    } ${isWeekend ? 'bg-gray-50/50' : ''}`}
+                    className={`aspect-square overflow-hidden rounded-xl border p-1.5 ${
+                      isToday ? 'border-[#4D6D47] bg-[#EAECE9]' : 'border-[#EEF1ED]'
+                    } ${isWeekend ? 'bg-[#FAFBF9]' : ''}`}
                   >
                     <span className={`text-xs font-medium ${isToday ? 'text-blue-600' : ''}`}>
                       {day}
@@ -559,6 +551,6 @@ export default function TrackerPage() {
           </div>
         </TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 }

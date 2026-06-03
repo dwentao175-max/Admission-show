@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { SchoolCard } from '@/components/schools/SchoolCard';
+import { PageShell } from '@/components/layout/PageShell';
 import { getSchoolsWithIds } from '@/lib/seed-schools';
 import { COUNTRIES, DEGREES } from '@/types';
 import { Search, SlidersHorizontal, X, ArrowUpDown } from 'lucide-react';
@@ -113,21 +114,22 @@ export default function SchoolsPage() {
   }, [search, selectedCountries, rankingMax, sortBy]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Page header */}
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">院校库</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          浏览全球顶尖院校信息，查看真实学长评价，找到最适合你的梦校
-        </p>
-      </div>
-
+    <PageShell
+      title="院校库"
+      description="浏览全球重点院校信息，查看申请要求、评分和真实经验，找到更适合你的目标组合。"
+      action={
+        <div className="border-t border-[#DDE4DA] pt-4 text-right md:min-w-40">
+          <p className="text-4xl font-normal tracking-tight text-black">{schools.length}</p>
+          <p className="text-sm text-[#5A635A]">所种子院校</p>
+        </div>
+      }
+    >
       {/* Search and controls */}
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="mb-6 flex flex-col gap-4 rounded-2xl border border-[#EEF1ED] bg-white/90 p-3 shadow-[0_18px_60px_rgba(28,46,30,0.06)] sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#738273]" />
           <Input
-            className="pl-9"
+            className="h-11 border-[#EEF1ED] bg-[#FAFBF9] pl-9 text-base"
             placeholder="搜索学校名称、英文名或国家..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -161,7 +163,7 @@ export default function SchoolsPage() {
 
       {/* Filters panel */}
       {showFilters && (
-        <Card className="mb-6 p-4">
+        <Card className="mb-6 rounded-2xl border-[#EEF1ED] bg-[#FAFBF9] p-4 shadow-none">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-medium">筛选条件</h3>
             {hasActiveFilters && (
@@ -300,6 +302,6 @@ export default function SchoolsPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

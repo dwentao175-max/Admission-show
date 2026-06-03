@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { toast } from 'sonner';
 import {
@@ -51,31 +50,33 @@ export default function GroupDetailPage() {
     const supabase = createClient();
     supabase.auth.getUser().then(({ data }) => {
       setAuthUser(data.user ?? null);
-      setLoading(false);
     });
   }, []);
 
   useEffect(() => {
-    if (loading) return;
+    const timer = window.setTimeout(() => {
+      // Load group
+      const g = getGroup(groupId);
+      if (!g) {
+        setNotFound(true);
+        setLoading(false);
+        return;
+      }
+      setGroup(g);
+      setNotFound(false);
 
-    // Load group
-    const g = getGroup(groupId);
-    if (!g) {
-      setNotFound(true);
-      return;
-    }
-    setGroup(g);
+      // Check membership
+      setIsMember(authUser ? isGroupMember(groupId, authUser.id) : false);
 
-    // Check membership
-    if (authUser) {
-      setIsMember(isGroupMember(groupId, authUser.id));
-    }
+      // Load posts filtered by group
+      const allPosts = getPosts();
+      const groupPosts = allPosts.filter((p) => p.tags.includes(groupId));
+      setPosts(groupPosts);
+      setLoading(false);
+    }, 0);
 
-    // Load posts filtered by group
-    const allPosts = getPosts();
-    const groupPosts = allPosts.filter((p) => p.tags.includes(groupId));
-    setPosts(groupPosts);
-  }, [loading, groupId, authUser]);
+    return () => window.clearTimeout(timer);
+  }, [groupId, authUser]);
 
   const handleJoin = () => {
     if (!authUser) {
@@ -124,7 +125,7 @@ export default function GroupDetailPage() {
   // ====== Loading State ======
   if (loading) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-5xl px-5 pb-20 pt-28 sm:px-8 lg:px-10">
         <Skeleton className="h-4 w-20 mb-6" />
         <Skeleton className="h-12 w-12 rounded-xl mb-4" />
         <Skeleton className="h-8 w-64 mb-2" />
@@ -141,7 +142,7 @@ export default function GroupDetailPage() {
   // ====== Not Found State ======
   if (notFound) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-20 sm:px-6 lg:px-8 text-center">
+      <div className="mx-auto max-w-5xl px-5 pb-20 pt-32 text-center sm:px-8 lg:px-10">
         <Users className="mx-auto h-16 w-16 text-gray-300 mb-4" />
         <h2 className="text-xl font-semibold text-gray-700 mb-2">小组不存在</h2>
         <p className="text-gray-400 mb-6">该小组可能已被删除或链接无效</p>
@@ -162,7 +163,9 @@ export default function GroupDetailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen bg-white px-5 pb-20 pt-28 sm:px-8 lg:px-10">
+      <div className="pointer-events-none absolute inset-0 -z-10 page-grid-bg opacity-60" />
+      <div className="mx-auto max-w-5xl">
       {/* Back button */}
       <Link
         href="/groups"
@@ -173,16 +176,16 @@ export default function GroupDetailPage() {
       </Link>
 
       {/* Group Header */}
-      <Card className="mb-8">
+      <Card className="mb-8 rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardContent className="p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-4">
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gray-100 text-3xl">
+              <div className="flex size-16 shrink-0 items-center justify-center rounded-full bg-[#F1F3F1] text-3xl">
                 {group.icon}
               </div>
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <h1 className="text-2xl font-bold text-gray-900">{group.name}</h1>
+                  <h1 className="text-4xl font-normal tracking-tight text-black">{group.name}</h1>
                   <Badge variant="secondary" className="text-xs">
                     {CATEGORY_LABELS[group.category] || group.category}
                   </Badge>
@@ -224,6 +227,7 @@ export default function GroupDetailPage() {
                   size="sm"
                   onClick={handleJoin}
                   disabled={joining}
+                  className="rounded-full bg-[#1C2E1E] text-white hover:bg-[#273F2A]"
                 >
                   <UserPlus className="mr-1 h-4 w-4" />
                   {joining ? '加入中...' : '加入小组'}
@@ -237,15 +241,15 @@ export default function GroupDetailPage() {
       {/* Posts section */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-gray-900">小组帖子</h2>
+          <h2 className="text-2xl font-medium tracking-tight text-black">小组帖子</h2>
           {/* Sort */}
           <button
             type="button"
             onClick={() => setSortBy('newest')}
             className={`px-3 py-1 text-sm rounded-full cursor-pointer transition-colors ${
               sortBy === 'newest'
-                ? 'bg-blue-100 text-blue-700 font-medium'
-                : 'text-gray-500 hover:bg-gray-100'
+                ? 'bg-[#1C2E1E] text-white font-medium'
+                : 'text-[#5A635A] hover:bg-[#F1F3F1]'
             }`}
           >
             最新
@@ -255,8 +259,8 @@ export default function GroupDetailPage() {
             onClick={() => setSortBy('hot')}
             className={`px-3 py-1 text-sm rounded-full cursor-pointer transition-colors ${
               sortBy === 'hot'
-                ? 'bg-blue-100 text-blue-700 font-medium'
-                : 'text-gray-500 hover:bg-gray-100'
+                ? 'bg-[#1C2E1E] text-white font-medium'
+                : 'text-[#5A635A] hover:bg-[#F1F3F1]'
             }`}
           >
             最热
@@ -354,6 +358,7 @@ export default function GroupDetailPage() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

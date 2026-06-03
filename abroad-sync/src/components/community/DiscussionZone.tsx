@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -35,30 +35,26 @@ function formatDate(dateStr: string): string {
 }
 
 export default function DiscussionZone({ questions }: DiscussionZoneProps) {
-  const [groups, setGroups] = useState<Group[]>([]);
-
-  useEffect(() => {
-    setGroups(getGroups());
-  }, []);
+  const [groups] = useState<Group[]>(() => getGroups());
 
   const latestQuestions = [...questions]
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0, 5);
 
   return (
-    <div className="space-y-10">
+    <div className="flex flex-col gap-12">
       {/* ====== Q&A Section ====== */}
       <section>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-blue-600" />
-            <h2 className="text-lg font-semibold text-gray-900">问答求助</h2>
+            <HelpCircle className="h-5 w-5 text-[#1C2E1E]" />
+            <h2 className="text-2xl font-medium tracking-tight text-black">问答求助</h2>
             <Badge variant="secondary" className="text-xs font-normal ml-1">
               {questions.length} 个问题
             </Badge>
           </div>
           <Link href="/community/ask">
-            <Button size="sm" variant="outline">
+            <Button size="sm" variant="outline" className="rounded-full border-[#DDE4DA]">
               <Plus className="mr-1.5 h-4 w-4" />
               我要提问
             </Button>
@@ -66,15 +62,15 @@ export default function DiscussionZone({ questions }: DiscussionZoneProps) {
         </div>
 
         {latestQuestions.length === 0 ? (
-          <Card className="border-dashed">
+          <Card className="rounded-2xl border-dashed border-[#DDE4DA] bg-[#FAFBF9]">
             <CardContent className="py-12 text-center">
-              <HelpCircle className="mx-auto h-10 w-10 text-gray-300 mb-3" />
-              <p className="text-gray-500 mb-1">还没有人提问</p>
-              <p className="text-sm text-gray-400 mb-4">
+              <HelpCircle className="mx-auto mb-3 h-10 w-10 text-[#A6B1A1]" />
+              <p className="mb-1 text-black">还没有人提问</p>
+              <p className="mb-4 text-sm text-[#738273]">
                 有任何留学疑问？快来提出第一个问题吧
               </p>
               <Link href="/community/ask">
-                <Button size="sm">我要提问</Button>
+                <Button size="sm" className="rounded-full bg-[#1C2E1E] text-white hover:bg-[#273F2A]">我要提问</Button>
               </Link>
             </CardContent>
           </Card>
@@ -82,11 +78,11 @@ export default function DiscussionZone({ questions }: DiscussionZoneProps) {
           <div className="space-y-2">
             {latestQuestions.map((q) => (
               <Link key={q.id} href={`/community/question/${q.id}`}>
-                <Card className="hover:shadow-sm hover:border-blue-200 transition-all cursor-pointer group">
+                <Card className="group cursor-pointer rounded-2xl border-[#EEF1ED] transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(28,46,30,0.07)]">
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-sm font-medium text-gray-900 group-hover:text-blue-600 transition-colors line-clamp-1">
+                        <h3 className="text-sm font-medium text-black transition-colors line-clamp-1 group-hover:text-[#1C2E1E]">
                           {q.title}
                         </h3>
                         <p className="text-xs text-gray-500 mt-1 line-clamp-1">
@@ -149,14 +145,14 @@ export default function DiscussionZone({ questions }: DiscussionZoneProps) {
       <section>
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-emerald-600" />
-            <h2 className="text-lg font-semibold text-gray-900">话题小组</h2>
+            <Users className="h-5 w-5 text-[#1C2E1E]" />
+            <h2 className="text-2xl font-medium tracking-tight text-black">话题小组</h2>
             <Badge variant="secondary" className="text-xs font-normal ml-1">
               {groups.length} 个小组
             </Badge>
           </div>
           <Link href="/groups">
-            <Button size="sm" variant="ghost" className="text-gray-500 hover:text-gray-700 gap-1">
+            <Button size="sm" variant="ghost" className="gap-1 text-[#5A635A] hover:text-black">
               查看全部
               <ArrowRight className="h-4 w-4" />
             </Button>
@@ -177,14 +173,14 @@ export default function DiscussionZone({ questions }: DiscussionZoneProps) {
                 href={`/groups/${group.id}`}
                 className="shrink-0"
               >
-                <Card className="w-[170px] hover:shadow-md hover:border-emerald-200 transition-all cursor-pointer group h-full">
+                <Card className="h-full w-[170px] cursor-pointer rounded-2xl border-[#EEF1ED] bg-white/90 transition-all group hover:-translate-y-1 hover:shadow-[0_18px_60px_rgba(28,46,30,0.08)]">
                   <CardContent className="p-4">
                     <div className="flex items-center gap-2.5 mb-3">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-lg group-hover:scale-110 transition-transform">
+                      <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#F1F3F1] text-lg transition-transform group-hover:scale-110">
                         {group.icon}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-medium text-gray-900 truncate group-hover:text-emerald-600 transition-colors">
+                        <h3 className="truncate text-sm font-medium text-black transition-colors group-hover:text-[#1C2E1E]">
                           {group.name}
                         </h3>
                       </div>

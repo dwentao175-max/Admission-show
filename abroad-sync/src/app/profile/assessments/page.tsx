@@ -5,61 +5,12 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { toast } from 'sonner';
+import { PageShell } from '@/components/layout/PageShell';
 import { ArrowLeft, FileText, TrendingUp, ExternalLink } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
 import type { CVAssessment } from '@/types';
-
-// Sample seed assessments for MVP display
-const SEED_ASSESSMENTS: CVAssessment[] = [
-  {
-    id: 'asmt-1',
-    user_id: 'demo-user',
-    target_country: '美国',
-    target_degree: '硕士',
-    target_major: '计算机科学',
-    cv_file_url: null,
-    cv_text: '',
-    overall_score: 78,
-    dimension_scores: [],
-    highlights: [],
-    issues: [],
-    suggestions: [],
-    created_at: '2026-05-20T10:00:00Z',
-  },
-  {
-    id: 'asmt-2',
-    user_id: 'demo-user',
-    target_country: '英国',
-    target_degree: '硕士',
-    target_major: '经济学',
-    cv_file_url: null,
-    cv_text: '',
-    overall_score: 72,
-    dimension_scores: [],
-    highlights: [],
-    issues: [],
-    suggestions: [],
-    created_at: '2026-05-15T14:30:00Z',
-  },
-  {
-    id: 'asmt-3',
-    user_id: 'demo-user',
-    target_country: '新加坡',
-    target_degree: '博士',
-    target_major: '电子工程',
-    cv_file_url: null,
-    cv_text: '',
-    overall_score: 85,
-    dimension_scores: [],
-    highlights: [],
-    issues: [],
-    suggestions: [],
-    created_at: '2026-05-10T08:15:00Z',
-  },
-];
 
 function getScoreColor(score: number): string {
   if (score >= 85) return 'text-green-600';
@@ -140,7 +91,11 @@ export default function AssessmentsPage() {
   const displayAssessments = assessments.length > 0 ? assessments : [];
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell
+      title="评估历史"
+      description="回看每一次 CV 评估，观察你的材料变化和下一步动作。"
+      contentClassName="mx-auto max-w-3xl"
+    >
       {/* Back */}
       <button
         onClick={() => router.push('/profile')}
@@ -150,15 +105,12 @@ export default function AssessmentsPage() {
         返回个人中心
       </button>
 
-      <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl mb-2">我的评估历史</h1>
-      <p className="text-sm text-gray-500 mb-8">查看你过往的 CV 评估记录</p>
-
       {displayAssessments.length === 0 ? (
-        <Card>
+        <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
           <CardContent className="flex flex-col items-center py-16">
-            <FileText className="h-12 w-12 text-gray-300 mb-4" />
-            <p className="text-lg text-gray-500">还没有评估记录</p>
-            <p className="text-sm text-gray-400 mt-1 mb-6">
+            <FileText className="h-12 w-12 text-[#A6B1A1] mb-4" />
+            <p className="text-lg text-black">还没有评估记录</p>
+            <p className="text-sm text-[#738273] mt-1 mb-6">
               上传你的 CV，获取 AI 多维度评估报告
             </p>
             <Link href="/assessment">
@@ -172,7 +124,7 @@ export default function AssessmentsPage() {
       ) : (
         <div className="space-y-4">
           {displayAssessments.map((asmt) => (
-            <Card key={asmt.id} className="hover:shadow-md transition-shadow">
+            <Card key={asmt.id} className="rounded-2xl border-[#EEF1ED] bg-white/90 transition-all hover:-translate-y-0.5 hover:shadow-[0_18px_60px_rgba(28,46,30,0.07)]">
               <CardContent className="p-5">
                 <div className="flex items-center justify-between">
                   <div className="flex-1">
@@ -210,7 +162,7 @@ export default function AssessmentsPage() {
                 {/* View details link */}
                 <div className="mt-3 pt-3 border-t">
                   <Link
-                    href={`/assessment?id=${asmt.id}`}
+                    href={`/assessment/${asmt.id}`}
                     className="text-sm text-blue-600 hover:underline inline-flex items-center gap-1"
                   >
                     查看详情
@@ -222,6 +174,6 @@ export default function AssessmentsPage() {
           ))}
         </div>
       )}
-    </div>
+    </PageShell>
   );
 }

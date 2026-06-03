@@ -46,11 +46,12 @@ function RegisterForm() {
   };
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4">
-      <Card className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center bg-white px-5 pt-24">
+      <div className="pointer-events-none absolute inset-0 -z-10 page-grid-bg opacity-60" />
+      <Card className="w-full max-w-md rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.08)]">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl">创建账号</CardTitle>
-          <CardDescription>开始你的留学申请之旅</CardDescription>
+          <CardTitle className="text-3xl font-normal tracking-tight text-black">创建账号</CardTitle>
+          <CardDescription className="text-[#5A635A]">开始你的留学申请工作台</CardDescription>
         </CardHeader>
         <form onSubmit={handleRegister}>
           <CardContent className="space-y-4">
@@ -59,6 +60,7 @@ function RegisterForm() {
               <Input
                 id="displayName"
                 placeholder="你的昵称"
+                className="h-11 border-[#EEF1ED] bg-[#FAFBF9]"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
               />
@@ -69,6 +71,7 @@ function RegisterForm() {
                 id="email"
                 type="email"
                 placeholder="your@email.com"
+                className="h-11 border-[#EEF1ED] bg-[#FAFBF9]"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -80,6 +83,7 @@ function RegisterForm() {
                 id="password"
                 type="password"
                 placeholder="至少6位密码"
+                className="h-11 border-[#EEF1ED] bg-[#FAFBF9]"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -88,12 +92,12 @@ function RegisterForm() {
             </div>
           </CardContent>
           <CardFooter className="flex flex-col gap-3">
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button type="submit" className="h-11 w-full rounded-full bg-[#1C2E1E] text-white hover:bg-[#273F2A]" disabled={loading}>
               {loading ? '注册中...' : '免费注册'}
             </Button>
             <p className="text-sm text-gray-500">
               已有账号？{' '}
-              <Link href="/auth/login" className="text-blue-600 hover:underline">
+              <Link href="/auth/login" className="text-[#4D6D47] hover:underline">
                 登录
               </Link>
             </p>

@@ -9,13 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { toast } from 'sonner';
 import { ArrowLeft, X } from 'lucide-react';
 import type { User } from '@supabase/supabase-js';
-import { COUNTRIES, DEGREES, TAG_CATEGORIES } from '@/types';
-import { createQuestion, generateId } from '@/lib/post-storage';
+import { TAG_CATEGORIES } from '@/types';
+import { createQuestion } from '@/lib/post-storage';
 import Link from 'next/link';
+import { PageShell } from '@/components/layout/PageShell';
 
 export default function AskQuestionPage() {
   const router = useRouter();
@@ -26,7 +26,6 @@ export default function AskQuestionPage() {
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
   const [tags, setTags] = useState<string[]>([]);
-  const [tagInput, setTagInput] = useState('');
 
   useEffect(() => {
     const supabase = createClient();
@@ -45,7 +44,6 @@ export default function AskQuestionPage() {
       if (tag && !tags.includes(tag)) {
         setTags((prev) => [...prev, tag]);
       }
-      setTagInput('');
     },
     [tags]
   );
@@ -100,19 +98,21 @@ export default function AskQuestionPage() {
   if (!user) return null;
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-      {/* Back button */}
-      <Link
-        href="/community"
-        className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-6"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        返回社区
-      </Link>
+    <PageShell
+      title="提出你的问题"
+      description="把背景和困惑说清楚，社区里的同路人和学长学姐才更容易给出具体回答。"
+      contentClassName="mx-auto max-w-3xl"
+      action={
+        <Link href="/community">
+          <Button variant="outline" size="sm" className="rounded-full border-[#DDE4DA]">
+            <ArrowLeft className="h-4 w-4" />
+            返回社区
+          </Button>
+        </Link>
+      }
+    >
 
-      <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl mb-6">提出你的问题</h1>
-
-      <Card>
+      <Card className="rounded-2xl border-[#EEF1ED] bg-white/90 shadow-[0_18px_60px_rgba(28,46,30,0.06)]">
         <CardContent className="p-6 space-y-6">
           {/* Title */}
           <div className="space-y-2">
@@ -202,12 +202,12 @@ export default function AskQuestionPage() {
             <Button variant="outline" onClick={() => router.back()}>
               取消
             </Button>
-            <Button onClick={handleSubmit} disabled={submitting}>
+            <Button onClick={handleSubmit} disabled={submitting} className="rounded-full bg-[#1C2E1E] px-5 text-white hover:bg-[#273F2A]">
               {submitting ? '发布中...' : '发布问题'}
             </Button>
           </div>
         </CardContent>
       </Card>
-    </div>
+    </PageShell>
   );
 }
